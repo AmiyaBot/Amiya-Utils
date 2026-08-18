@@ -18,6 +18,11 @@ def create_dir(path: str, is_file: bool = False):
 def support_gbk_zip(zip_file: zipfile.ZipFile):
     name_to_info = zip_file.NameToInfo
     for name, info in name_to_info.copy().items():
+        # Python 3.11 exposes some legacy GBK archives as CP437 mojibake,
+        # while Python 3.12 can already expose valid Unicode filenames.
+        # Start from the original name so a failed conversion cannot reuse a
+        # filename from the previous entry.
+        real_name = name
         try:
             real_name = name.encode('cp437').decode('gbk')
         except (UnicodeEncodeError, UnicodeDecodeError):
