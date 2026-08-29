@@ -8,6 +8,7 @@ from amiyalog import logger as log
 class HttpRequests:
     success = [200, 204]
     async_success = [201, 202, 304023, 304024]
+    default_timeout = aiohttp.ClientTimeout(total=30, connect=10)
 
     @classmethod
     async def request(
@@ -21,6 +22,7 @@ class HttpRequests:
         response = Response('')
         try:
             request_name = (request_name or method).upper()
+            kwargs.setdefault('timeout', cls.default_timeout)
 
             async with aiohttp.ClientSession(trust_env=True) as session:
                 async with session.request(method, url, **kwargs) as res:
